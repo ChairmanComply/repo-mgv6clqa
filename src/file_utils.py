@@ -26,7 +26,12 @@ def _resolve_within_base(filepath: str, base_dir: str | None = None) -> str:
 
 def read_json(filepath: str) -> dict:
     with open(filepath, "r") as f:
-        return json.load(f)
+        try:
+            return json.load(f)
+        except json.JSONDecodeError as exc:
+            raise ValueError(
+                f"Invalid JSON in '{filepath}': {exc}"
+            ) from exc
 
 
 def write_json(filepath: str, data: dict, indent: int = 2) -> None:
@@ -42,7 +47,7 @@ def read_csv(filepath: str) -> list[dict]:
 
 def write_csv(filepath: str, data: list[dict], fieldnames: list[str] | None = None) -> None:
     if not data:
-        return
+        raise ValueError("Cannot write CSV: data list is empty")
     if fieldnames is None:
         fieldnames = list(data[0].keys())
     with open(filepath, "w", newline="") as f:
@@ -101,7 +106,7 @@ def safe_delete(filepath: str) -> bool:
     try:
         os.remove(filepath)
         return True
-    except OSError:
+    except FileNotFoundError:
         return False
 
 
