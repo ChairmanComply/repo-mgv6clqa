@@ -1,0 +1,94 @@
+"""Utilities for working with collections (lists, dicts, sets)."""
+
+from typing import Any
+
+from src.shared import count_frequency, deduplicate
+
+
+MAX_FLATTEN_DEPTH = 100
+
+
+def flatten(nested_list: list, _depth: int = 0) -> list:
+    if _depth > MAX_FLATTEN_DEPTH:
+        raise RecursionError(
+            f"Maximum flatten depth ({MAX_FLATTEN_DEPTH}) exceeded — "
+            "input may be circular or excessively nested"
+        )
+    result = []
+    for item in nested_list:
+        if isinstance(item, list):
+            result.extend(flatten(item, _depth + 1))
+        else:
+            result.append(item)
+    return result
+
+
+def chunk(lst: list, size: int) -> list[list]:
+    if size <= 0:
+        raise ValueError("Chunk size must be positive")
+    return [lst[i : i + size] for i in range(0, len(lst), size)]
+
+
+def unique(lst: list) -> list:
+    return deduplicate(lst, key_fn=repr)
+
+
+def deep_merge(base: dict, override: dict) -> dict:
+    result = base.copy()
+    for key, value in override.items():
+        if key in result and isinstance(result[key], dict) and isinstance(value, dict):
+            result[key] = deep_merge(result[key], value)
+        else:
+            result[key] = value
+    return result
+
+
+def invert_dict(d: dict) -> dict:
+    return {v: k for k, v in d.items()}
+
+
+def group_by(items: list[dict], key: str) -> dict[str, list[dict]]:
+    groups: dict[str, list[dict]] = {}
+    for item in items:
+        group_key = item.get(key, "")
+        if group_key not in groups:
+            groups[group_key] = []
+        groups[group_key].append(item)
+    return groups
+
+
+def pluck(items: list[dict], key: str) -> list:
+    return [item.get(key) for item in items]
+
+
+def partition(lst: list, predicate) -> tuple[list, list]:
+    true_list = []
+    false_list = []
+    for item in lst:
+        if predicate(item):
+            true_list.append(item)
+        else:
+            false_list.append(item)
+    return true_list, false_list
+
+
+def sliding_window(lst: list, size: int) -> list[list]:
+    if size <= 0:
+        raise ValueError("Window size must be positive")
+    if size > len(lst):
+        return []
+    return [lst[i : i + size] for i in range(len(lst) - size + 1)]
+
+
+def zip_dicts(*dicts: dict) -> dict[str, list]:
+    all_keys = set()
+    for d in dicts:
+        all_keys.update(d.keys())
+    result: dict[str, list] = {}
+    for key in all_keys:
+        result[key] = [d.get(key) for d in dicts]
+    return result
+
+
+def frequency(lst: list) -> dict[Any, int]:
+    return count_frequency(lst)

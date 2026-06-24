@@ -1,0 +1,101 @@
+"""Data validation utilities for common data types."""
+
+import re
+from datetime import datetime
+
+from src.shared import EMAIL_PATTERN, matches_pattern, strip_formatting
+
+
+def is_valid_email(email: str) -> bool:
+    return matches_pattern(f"^{EMAIL_PATTERN}$", email)
+
+
+def is_valid_phone(phone: str) -> bool:
+    cleaned = strip_formatting(phone, "-().")
+    if cleaned.startswith("+"):
+        cleaned = cleaned[1:]
+    return cleaned.isdigit() and 7 <= len(cleaned) <= 15
+
+
+def is_valid_url(url: str) -> bool:
+    if len(url) > 2083:
+        return False
+    return matches_pattern(r"^https?://[^\s<>\"']+\.[^\s<>\"']{2,}$", url)
+
+
+def is_valid_ip(ip: str) -> bool:
+    parts = ip.split(".")
+    if len(parts) != 4:
+        return False
+    for part in parts:
+        if not part.isdigit():
+            return False
+        num = int(part)
+        if num < 0 or num > 255:
+            return False
+        if len(part) > 1 and part[0] == "0":
+            return False
+    return True
+
+
+def is_valid_date(date_str: str, fmt: str = "%Y-%m-%d") -> bool:
+    try:
+        datetime.strptime(date_str, fmt)
+        return True
+    except ValueError:
+        return False
+
+
+def is_strong_password(password: str) -> bool:
+    if len(password) < 8:
+        return False
+    if not re.search(r"[A-Z]", password):
+        return False
+    if not re.search(r"[a-z]", password):
+        return False
+    if not re.search(r"\d", password):
+        return False
+    if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", password):
+        return False
+    return True
+
+
+def is_valid_credit_card(number: str) -> bool:
+    cleaned = strip_formatting(number, "-")
+    if not cleaned.isdigit() or not (13 <= len(cleaned) <= 19):
+        return False
+    digits = [int(d) for d in cleaned]
+    digits.reverse()
+    total = 0
+    for i, digit in enumerate(digits):
+        if i % 2 == 1:
+            digit *= 2
+            if digit > 9:
+                digit -= 9
+        total += digit
+    return total % 10 == 0
+
+
+def is_valid_hex_color(color: str) -> bool:
+    return matches_pattern(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$", color)
+
+
+def is_valid_uuid(uuid_str: str) -> bool:
+    return matches_pattern(
+        r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        uuid_str,
+        re.IGNORECASE,
+    )
+
+
+def sanitize_input(text: str) -> str:
+    text = text.replace("&", "&amp;")
+    text = text.replace("<", "&lt;")
+    text = text.replace(">", "&gt;")
+    text = text.replace('"', "&quot;")
+    text = text.replace("'", "&#x27;")
+    return text
+
+
+def validate_range(value: float, min_val: float, max_val: float) -> bool:
+    return min_val <= value <= max_val
