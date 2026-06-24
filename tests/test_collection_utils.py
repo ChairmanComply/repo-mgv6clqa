@@ -134,11 +134,10 @@ class TestGroupBy:
         assert len(result["a"]) == 2
         assert len(result["b"]) == 1
 
-    def test_missing_key(self):
+    def test_missing_key_raises(self):
         items = [{"val": 1}, {"type": "a", "val": 2}]
-        result = group_by(items, "type")
-        assert "" in result
-        assert len(result[""]) == 1
+        with pytest.raises(KeyError, match="missing required key 'type'"):
+            group_by(items, "type")
 
     def test_empty_list(self):
         assert group_by([], "type") == {}

@@ -49,13 +49,24 @@ def deep_merge(base: dict, override: dict) -> dict:
 
 
 def invert_dict(d: dict) -> dict:
-    return {v: k for k, v in d.items()}
+    result = {}
+    for k, v in d.items():
+        if v in result:
+            raise ValueError(
+                f"Cannot invert: duplicate value {v!r} found for keys {result[v]!r} and {k!r}"
+            )
+        result[v] = k
+    return result
 
 
 def group_by(items: list[dict], key: str) -> dict[str, list[dict]]:
     groups: dict[str, list[dict]] = {}
-    for item in items:
-        group_key = item.get(key, "")
+    for i, item in enumerate(items):
+        if key not in item:
+            raise KeyError(
+                f"Item at index {i} is missing required key {key!r}"
+            )
+        group_key = item[key]
         if group_key not in groups:
             groups[group_key] = []
         groups[group_key].append(item)
@@ -67,6 +78,10 @@ def pluck(items: list[dict], key: str) -> list:
 
 
 def partition(lst: list, predicate) -> tuple[list, list]:
+    if not callable(predicate):
+        raise TypeError(
+            f"predicate must be callable, got {type(predicate).__name__}"
+        )
     true_list = []
     false_list = []
     for item in lst:

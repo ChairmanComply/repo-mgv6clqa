@@ -4,6 +4,8 @@ import json
 import os
 import tempfile
 
+import pytest
+
 from src.file_utils import (
     ensure_directory,
     file_checksum,
@@ -59,10 +61,10 @@ class TestReadWriteCsv:
         result = read_csv(filepath)
         assert result[0]["name"] == "Alice"
 
-    def test_empty_data(self, tmp_path):
+    def test_empty_data_raises(self, tmp_path):
         filepath = str(tmp_path / "empty.csv")
-        write_csv(filepath, [])
-        assert not os.path.exists(filepath)
+        with pytest.raises(ValueError, match="data list is empty"):
+            write_csv(filepath, [])
 
 
 class TestReadWriteLines:

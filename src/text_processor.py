@@ -52,6 +52,8 @@ def frequency_analysis(text: str) -> dict[str, int]:
 
 
 def truncate(text: str, max_length: int, suffix: str = "...") -> str:
+    if max_length < 0:
+        raise ValueError(f"max_length must be non-negative, got {max_length}")
     if len(text) <= max_length:
         return text
     if max_length <= len(suffix):

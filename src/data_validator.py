@@ -96,4 +96,8 @@ def sanitize_input(text: str) -> str:
 
 
 def validate_range(value: float, min_val: float, max_val: float) -> bool:
+    if min_val > max_val:
+        raise ValueError(
+            f"min_val ({min_val}) must not exceed max_val ({max_val})"
+        )
     return min_val <= value <= max_val
