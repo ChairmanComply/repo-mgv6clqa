@@ -3,11 +3,19 @@
 from typing import Any
 
 
-def flatten(nested_list: list) -> list:
+MAX_FLATTEN_DEPTH = 100
+
+
+def flatten(nested_list: list, _depth: int = 0) -> list:
+    if _depth > MAX_FLATTEN_DEPTH:
+        raise RecursionError(
+            f"Maximum flatten depth ({MAX_FLATTEN_DEPTH}) exceeded — "
+            "input may be circular or excessively nested"
+        )
     result = []
     for item in nested_list:
         if isinstance(item, list):
-            result.extend(flatten(item))
+            result.extend(flatten(item, _depth + 1))
         else:
             result.append(item)
     return result

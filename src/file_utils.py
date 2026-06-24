@@ -6,6 +6,23 @@ import json
 import os
 from pathlib import Path
 
+ALLOWED_HASH_ALGORITHMS = frozenset({"md5", "sha1", "sha224", "sha256", "sha384", "sha512"})
+
+
+def _resolve_within_base(filepath: str, base_dir: str | None = None) -> str:
+    """Resolve filepath and ensure it stays within base_dir (prevents path traversal).
+
+    If base_dir is None, no containment check is performed (caller trusts the path).
+    """
+    resolved = os.path.realpath(filepath)
+    if base_dir is not None:
+        base = os.path.realpath(base_dir)
+        if not resolved.startswith(base + os.sep) and resolved != base:
+            raise ValueError(
+                f"Path traversal detected: '{filepath}' resolves outside base directory"
+            )
+    return resolved
+
 
 def read_json(filepath: str) -> dict:
     with open(filepath, "r") as f:
@@ -46,6 +63,11 @@ def write_lines(filepath: str, lines: list[str]) -> None:
 
 
 def file_checksum(filepath: str, algorithm: str = "sha256") -> str:
+    if algorithm not in ALLOWED_HASH_ALGORITHMS:
+        raise ValueError(
+            f"Unsupported hash algorithm '{algorithm}'. "
+            f"Allowed: {sorted(ALLOWED_HASH_ALGORITHMS)}"
+        )
     h = hashlib.new(algorithm)
     with open(filepath, "rb") as f:
         for chunk in iter(lambda: f.read(8192), b""):
@@ -84,4 +106,10 @@ def safe_delete(filepath: str) -> bool:
 
 
 def find_files(directory: str, pattern: str) -> list[str]:
-    return sorted(str(p) for p in Path(directory).rglob(pattern))
+    resolved_dir = os.path.realpath(directory)
+    results = []
+    for p in Path(resolved_dir).rglob(pattern):
+        rp = os.path.realpath(str(p))
+        if rp.startswith(resolved_dir + os.sep) or rp == resolved_dir:
+            results.append(str(p))
+    return sorted(results)
