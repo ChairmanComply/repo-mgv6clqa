@@ -1,7 +1,8 @@
 """Text processing and string manipulation utilities."""
 
 import re
-from collections import Counter
+
+from src.shared import EMAIL_PATTERN, URL_PATTERN, count_frequency, deduplicate
 
 
 def word_count(text: str) -> int:
@@ -38,17 +39,11 @@ def count_consonants(text: str) -> int:
 
 
 def remove_duplicates(text: str) -> str:
-    seen = set()
-    result = []
-    for char in text:
-        if char not in seen:
-            seen.add(char)
-            result.append(char)
-    return "".join(result)
+    return "".join(deduplicate(text))
 
 
 def frequency_analysis(text: str) -> dict[str, int]:
-    return dict(Counter(text.lower()))
+    return count_frequency(text.lower())
 
 
 def truncate(text: str, max_length: int, suffix: str = "...") -> str:
@@ -60,13 +55,11 @@ def truncate(text: str, max_length: int, suffix: str = "...") -> str:
 
 
 def extract_emails(text: str) -> list[str]:
-    pattern = r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
-    return re.findall(pattern, text)
+    return re.findall(EMAIL_PATTERN, text)
 
 
 def extract_urls(text: str) -> list[str]:
-    pattern = r"https?://[^\s<>\"']+"
-    return re.findall(pattern, text)
+    return re.findall(URL_PATTERN, text)
 
 
 def slugify(text: str) -> str:

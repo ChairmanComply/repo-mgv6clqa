@@ -3,14 +3,15 @@
 import re
 from datetime import datetime
 
+from src.shared import EMAIL_PATTERN, matches_pattern, strip_formatting
+
 
 def is_valid_email(email: str) -> bool:
-    pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-    return bool(re.match(pattern, email))
+    return matches_pattern(f"^{EMAIL_PATTERN}$", email)
 
 
 def is_valid_phone(phone: str) -> bool:
-    cleaned = re.sub(r"[\s\-\(\)\.]", "", phone)
+    cleaned = strip_formatting(phone, "-().")
     if cleaned.startswith("+"):
         cleaned = cleaned[1:]
     return cleaned.isdigit() and 7 <= len(cleaned) <= 15
@@ -19,8 +20,7 @@ def is_valid_phone(phone: str) -> bool:
 def is_valid_url(url: str) -> bool:
     if len(url) > 2083:
         return False
-    pattern = r"^https?://[^\s<>\"']+\.[^\s<>\"']{2,}$"
-    return bool(re.match(pattern, url))
+    return matches_pattern(r"^https?://[^\s<>\"']+\.[^\s<>\"']{2,}$", url)
 
 
 def is_valid_ip(ip: str) -> bool:
@@ -61,7 +61,7 @@ def is_strong_password(password: str) -> bool:
 
 
 def is_valid_credit_card(number: str) -> bool:
-    cleaned = number.replace(" ", "").replace("-", "")
+    cleaned = strip_formatting(number, "-")
     if not cleaned.isdigit() or not (13 <= len(cleaned) <= 19):
         return False
     digits = [int(d) for d in cleaned]
@@ -77,13 +77,15 @@ def is_valid_credit_card(number: str) -> bool:
 
 
 def is_valid_hex_color(color: str) -> bool:
-    pattern = r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
-    return bool(re.match(pattern, color))
+    return matches_pattern(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$", color)
 
 
 def is_valid_uuid(uuid_str: str) -> bool:
-    pattern = r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-    return bool(re.match(pattern, uuid_str, re.IGNORECASE))
+    return matches_pattern(
+        r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        uuid_str,
+        re.IGNORECASE,
+    )
 
 
 def sanitize_input(text: str) -> str:

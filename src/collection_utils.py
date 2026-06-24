@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from src.shared import count_frequency, deduplicate
+
 
 MAX_FLATTEN_DEPTH = 100
 
@@ -28,14 +30,7 @@ def chunk(lst: list, size: int) -> list[list]:
 
 
 def unique(lst: list) -> list:
-    seen = set()
-    result = []
-    for item in lst:
-        key = repr(item)
-        if key not in seen:
-            seen.add(key)
-            result.append(item)
-    return result
+    return deduplicate(lst, key_fn=repr)
 
 
 def deep_merge(base: dict, override: dict) -> dict:
@@ -96,7 +91,4 @@ def zip_dicts(*dicts: dict) -> dict[str, list]:
 
 
 def frequency(lst: list) -> dict[Any, int]:
-    counts: dict[Any, int] = {}
-    for item in lst:
-        counts[item] = counts.get(item, 0) + 1
-    return counts
+    return count_frequency(lst)
