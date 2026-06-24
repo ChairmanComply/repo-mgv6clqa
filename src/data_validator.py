@@ -17,6 +17,8 @@ def is_valid_phone(phone: str) -> bool:
 
 
 def is_valid_url(url: str) -> bool:
+    if len(url) > 2083:
+        return False
     pattern = r"^https?://[^\s<>\"']+\.[^\s<>\"']{2,}$"
     return bool(re.match(pattern, url))
 
